@@ -37,9 +37,16 @@ permissions:
 
 jobs:
   raspberry-pi:
-    name: Raspberry Pi ${{ inputs.arch }}
+    # One package per Debian release: trixie (Raspberry Pi OS 13) renamed
+    # OpenSSL's runtime package libssl3t64, and on armhf its ABI changed
+    # (64-bit time_t), so a bookworm build does not install there
+    name: Raspberry Pi ${{ inputs.arch }} (${{ matrix.debian }})
     runs-on: ubuntu-latest
-    container: debian:bookworm
+    container: debian:${{ matrix.debian }}
+    strategy:
+      fail-fast: false
+      matrix:
+        debian: [bookworm, trixie]
 
     steps:
       - name: Install checkout dependencies
@@ -92,7 +99,12 @@ jobs:
         run: cmake --build build --config Release --parallel
 
       - name: Package
-        run: cpack --config build/CPackConfig.cmake -G DEB -C Release -B build/packages
+        shell: bash
+        run: |
+          cpack --config build/CPackConfig.cmake -G DEB -C Release -B build/packages
+          # name_version_arch.deb -> name_version_arch_<debian release>.deb
+          for f in build/packages/*.deb; do mv "$f" "${f%.deb}_${{ matrix.debian }}.deb"; done
+          for f in build/packages/*.deb; do echo "$f"; dpkg-deb -f "$f" Depends; done
 
       - name: Create checksums
         shell: bash
@@ -111,7 +123,7 @@ jobs:
       - name: Upload package
         uses: actions/upload-artifact@v7
         with:
-          name: vscpl2drv-mqtt-Raspberry-Pi-${{ inputs.arch }}
+          name: vscpl2drv-mqtt-Raspberry-Pi-${{ inputs.arch }}-${{ matrix.debian }}
           path: |
             build/packages/*.deb
             build/packages/SHA256SUMS

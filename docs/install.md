@@ -5,12 +5,16 @@ Every [release](https://github.com/grodansparadis/vscpl2drv-mqtt/releases) has p
 | Platform | Package |
 | --- | --- |
 | Debian, Ubuntu, Raspberry Pi OS (64-bit PC) | `vscpl2drv-mqtt_<version>_amd64.deb` |
-| Raspberry Pi OS, 64-bit | `vscpl2drv-mqtt_<version>_arm64.deb` |
-| Raspberry Pi OS, 32-bit | `vscpl2drv-mqtt_<version>_armhf.deb` |
+| Raspberry Pi OS 13 (trixie), 64-bit | `vscpl2drv-mqtt_<version>_arm64_trixie.deb` |
+| Raspberry Pi OS 13 (trixie), 32-bit | `vscpl2drv-mqtt_<version>_armhf_trixie.deb` |
+| Raspberry Pi OS 12 (bookworm), 64-bit | `vscpl2drv-mqtt_<version>_arm64_bookworm.deb` |
+| Raspberry Pi OS 12 (bookworm), 32-bit | `vscpl2drv-mqtt_<version>_armhf_bookworm.deb` |
 | Fedora, RHEL and similar | `vscpl2drv-mqtt-<version>-1.x86_64.rpm` |
 | Other Linux | `vscpl2drv-mqtt_<version>_Linux-x86_64.tar.gz` |
 | macOS (Apple Silicon) | `vscpl2drv-mqtt_<version>_Darwin-arm64.tar.gz` |
 | Windows (64-bit) | `vscpl2drv-mqtt_<version>_Windows-AMD64.zip` |
+
+`cat /etc/os-release` shows which Raspberry Pi OS release you have (`VERSION_CODENAME`). Take the package for that release: trixie renamed the OpenSSL library package (`libssl3t64`), so a bookworm package stops with "Depends: libssl3 but it is not installable" on trixie.
 
 ## Linux
 

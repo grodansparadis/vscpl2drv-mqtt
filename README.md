@@ -33,7 +33,7 @@ Topics, payloads and values are mustache templates with tokens such as `{{guid}}
 
 ## Install
 
-[Releases](https://github.com/grodansparadis/vscpl2drv-mqtt/releases) have packages for Linux (deb, rpm, tar.gz), Raspberry Pi (arm64 and armhf deb), macOS and Windows, with SHA256 checksums. See [Install the driver](https://grodansparadis.github.io/vscpl2drv-mqtt/#/install).
+[Releases](https://github.com/grodansparadis/vscpl2drv-mqtt/releases) have packages for Linux (deb, rpm, tar.gz), Raspberry Pi (arm64 and armhf deb, for Raspberry Pi OS bookworm and trixie), macOS and Windows, with SHA256 checksums. See [Install the driver](https://grodansparadis.github.io/vscpl2drv-mqtt/#/install).
 
 ## Build
 

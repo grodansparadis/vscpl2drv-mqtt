@@ -126,9 +126,23 @@ if(EXISTS "${CMAKE_ROOT}/Modules/CPack.cmake")
 
     if(NOT WIN32)
         # A native build lets dpkg-shlibdeps work out the runtime libraries;
-        # a cross build (Raspberry Pi) names them
+        # a cross build (Raspberry Pi) names them. Debian trixie renamed
+        # OpenSSL's runtime package libssl3t64 (64-bit time_t), and on armhf
+        # it does not stand in for libssl3, so use the name the build system
+        # has installed for the target architecture.
         if(CMAKE_CROSSCOMPILING)
-            set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6, libstdc++6, libssl3, libmosquitto1")
+            set(VSCP_DEB_LIBSSL "libssl3")
+            find_program(VSCP_DPKG_QUERY dpkg-query)
+            if(VSCP_DPKG_QUERY AND CPACK_DEBIAN_PACKAGE_ARCHITECTURE)
+                execute_process(
+                    COMMAND ${VSCP_DPKG_QUERY} -W "-f=\${Status}" libssl3t64:${CPACK_DEBIAN_PACKAGE_ARCHITECTURE}
+                    OUTPUT_VARIABLE _ssl_t64_status ERROR_QUIET)
+                if(_ssl_t64_status MATCHES "install ok installed")
+                    set(VSCP_DEB_LIBSSL "libssl3t64")
+                endif()
+            endif()
+            message(STATUS "Debian package depends on ${VSCP_DEB_LIBSSL}")
+            set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6, libstdc++6, ${VSCP_DEB_LIBSSL}, libmosquitto1")
         else()
             set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
         endif()

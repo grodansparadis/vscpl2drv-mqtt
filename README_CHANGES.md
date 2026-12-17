@@ -7,6 +7,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Raspberry Pi packages for both Debian releases: `_bookworm` and `_trixie` (Raspberry Pi OS 13). The armhf package did not install on trixie ("Depends: libssl3 but it is not installable"): trixie renamed OpenSSL's package libssl3t64, and on 32-bit ARM it is not compatible with libssl3. The cross build names the package the build system has
 ## v26.12.1 - 2026-12-17
 
 The driver is rewritten. Old configurations must be redone; see "From the old driver" in the manual.
