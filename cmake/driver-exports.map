@@ -1,0 +1,17 @@
+/* Symbols exported by the driver library (Linux, GNU ld/lld/gold).
+
+   Only the VSCP Level II driver API is exported. Everything else (spdlog,
+   fmt, nlohmann::json, the vscp helpers) stays local to the driver so it
+   never binds to, or replaces, the copies in the daemon that loads it
+   (vscp-tcpip-daemon or vscp-mqtt-daemon). */
+{
+  global:
+    VSCPOpen;
+    VSCPClose;
+    VSCPWrite;
+    VSCPRead;
+    VSCPGetVersion;
+    VSCPGetVendorString;
+  local:
+    *;
+};

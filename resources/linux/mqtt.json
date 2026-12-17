@@ -1,0 +1,119 @@
+{
+  "debug": false,
+  "connect-retry": 10,
+  "max-in-queue": 32000,
+  "max-out-queue": 32000,
+  "logging": {
+    "file-enable-log": true,
+    "file-log-level": "info",
+    "file-pattern": "[vscpl2drv-mqtt %c] [%^%l%$] %v",
+    "file-path": "/var/log/vscp/vscpl2drv-mqtt.log",
+    "file-max-size": 5242880,
+    "file-max-files": 7,
+    "console-enable-log": false,
+    "console-log-level": "info",
+    "console-pattern": "[vscpl2drv-mqtt %c] [%^%l%$] %v"
+  },
+  "filter": {
+    "in-filter": "",
+    "in-mask": "",
+    "out-filter": "",
+    "out-mask": ""
+  },
+  "mqtt": {
+    "bind": "",
+    "host": "localhost",
+    "port": 1883,
+    "mqtt-options": {
+      "tcp-nodelay": true,
+      "protocol-version": 311,
+      "receive-maximum": 20,
+      "send-maximum": 20,
+      "ssl-ctx-with-defaults": 0,
+      "tls-ocsp-required": 0,
+      "tls-use-os-certs": 0
+    },
+    "user": "",
+    "password": "",
+    "clientid": "vscpl2drv-mqtt-{{rnd}}",
+    "publish-format": "json",
+    "subscribe-format": "auto",
+    "qos": 1,
+    "bcleansession": true,
+    "bretain": false,
+    "keepalive": 60,
+    "bjsonmeasurementblock": true,
+    "reconnect": {
+      "delay": 2,
+      "delay-max": 10,
+      "exponential-backoff": false
+    },
+    "tls": {
+      "cafile": "",
+      "capath": "",
+      "certfile": "",
+      "keyfile": "",
+      "pwkeyfile": "",
+      "no-hostname-checking": false,
+      "cert-reqs": 1,
+      "version": "",
+      "ciphers": "",
+      "psk": "",
+      "psk-identity": ""
+    },
+    "will": {
+      "topic": "vscp/{{driver-guid}}/status",
+      "qos": 1,
+      "retain": true,
+      "payload": "offline"
+    },
+    "subscribe": [
+      {
+        "topic": "vscp/in/#",
+        "qos": 0,
+        "v5-options": 0,
+        "format": "auto"
+      }
+    ],
+    "bescape-pub-topics": true,
+    "user-escapes": {
+      "site": "home"
+    },
+    "publish": [
+      {
+        "topic": "vscp/{{guid}}/{{class}}/{{type}}",
+        "qos": 0,
+        "retain": false,
+        "format": "json"
+      }
+    ],
+    "v5": {
+      "user-properties": {}
+    }
+  },
+  "publish-values": [
+    {
+      "topic": "{{site}}/{{guid}}/temperature/{{measurement-sensorindex}}",
+      "payload": "{{measurement-value}}",
+      "filter": "0,10,6,",
+      "mask": "0,0xffff,0xffff,",
+      "qos": 0,
+      "retain": true
+    }
+  ],
+  "subscribe-values": [
+    {
+      "topic": "{{site}}/sensors/+/temperature",
+      "qos": 0,
+      "value": "{{payload}}",
+      "event": {
+        "class": 1040,
+        "type": 6,
+        "unit": 1,
+        "sensorindex": "{{topic[2]}}",
+        "zone": 0,
+        "subzone": 0
+      }
+    }
+  ]
+}

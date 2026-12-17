@@ -1,0 +1,120 @@
+name: Build (native, reusable)
+
+# Called by build-linux.yml, build-macos.yml and build-windows.yml so that
+# each platform has its own workflow and status badge.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Platform name used for the job and the artifact
+        required: true
+        type: string
+      os:
+        description: GitHub runner image
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    name: ${{ inputs.name }}
+    runs-on: ${{ inputs.os }}
+
+    steps:
+      - name: Download versioned commit
+        if: github.event_name == 'workflow_run'
+        uses: actions/download-artifact@v8
+        with:
+          name: versioned-commit
+          path: ${{ runner.temp }}/version
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Read versioned commit
+        if: github.event_name == 'workflow_run'
+        id: version
+        shell: bash
+        run: echo "commit=$(cat "$RUNNER_TEMP/version/commit")" >> "$GITHUB_OUTPUT"
+
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.version.outputs.commit || github.sha }}
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes libexpat1-dev libssl-dev libmosquitto-dev mosquitto pandoc
+
+      - name: Install macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install cjson expat mosquitto openssl@3
+
+      - name: Install Windows dependencies
+        if: runner.os == 'Windows'
+        run: vcpkg install expat:x64-windows openssl:x64-windows pthreads:x64-windows mosquitto:x64-windows
+
+      - name: Configure Linux build
+        if: runner.os == 'Linux'
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Configure macOS build
+        if: runner.os == 'macOS'
+        run: >-
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_PREFIX_PATH="$(brew --prefix openssl@3);$(brew --prefix expat);$(brew --prefix mosquitto)"
+
+      - name: Configure Windows build
+        if: runner.os == 'Windows'
+        run: >-
+          cmake -S . -B build -A x64
+          -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake"
+          -DVCPKG_TARGET_TRIPLET=x64-windows
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      # Loads the driver and, with the mosquitto broker installed, checks
+      # events and values both ways through a private broker
+      - name: Test
+        if: runner.os != 'Windows'
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: cpack --config build/CPackConfig.cmake -G ZIP -C Release -B build/packages
+
+      - name: Package Linux and macOS
+        if: runner.os != 'Windows'
+        run: cpack --config build/CPackConfig.cmake -C Release -B build/packages
+
+      - name: Create checksums
+        shell: bash
+        working-directory: build/packages
+        run: |
+          shopt -s nullglob
+          files=(*.deb *.rpm *.tar.gz *.zip *.dmg *.exe)
+          if [ ${#files[@]} -eq 0 ]; then echo "No packages to checksum" >&2; exit 1; fi
+          if command -v sha256sum >/dev/null; then
+            sha256sum -b "${files[@]}" > SHA256SUMS
+          else
+            shasum -a 256 -b "${files[@]}" > SHA256SUMS
+          fi
+          cat SHA256SUMS
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscpl2drv-mqtt-${{ runner.os }}
+          path: |
+            build/packages/*.deb
+            build/packages/*.rpm
+            build/packages/*.tar.gz
+            build/packages/*.zip
+            build/packages/*.dmg
+            build/packages/*.exe
+            build/packages/SHA256SUMS
+          if-no-files-found: error

@@ -7,6 +7,22 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+The driver is rewritten. Old configurations must be redone; see "From the old driver" in the manual.
+
+- Uses the MQTT client of the VSCP MQTT daemon, with the same "mqtt" configuration block and the same security: user and password, TLS with CA and client certificates, TLS-PSK, MQTT 3.1/3.1.1/5, a last will and reconnection. When the broker is not there at start, the driver keeps trying to connect, and the daemon starts anyway
+- The configuration is a JSON file (or a JSON string in path-config). The XML configuration and the "_" remote variables (_host, _topic, _simplify, ...) are gone
+- One driver publishes and subscribes. Events from the daemon go to the "publish" topics (JSON, XML, string or binary); VSCP events on the "subscribe" topics go to the daemon
+- Mustache templates for topics and values: "publish-values" publishes measurements as plain values ({{measurement-value}}, {{json}}, ... in topic and payload); "subscribe-values" turns plain values, or values in JSON messages ({{payload}}, {{json.room.temp}}, {{topic[2]}}), into CLASS1.MEASUREMENT, CLASS2.MEASUREMENT_STR or CLASS2.MEASUREMENT_FLOAT events. Templates are not HTML-escaped
+- Events from MQTT without a GUID get the driver's GUID
+- Incoming and outgoing filters, queue limits, and a log of its own (file and console)
+- Built with CMake; the VSCP sources are fetched with FetchContent (cmake/vscp-sources.cmake, vscp 895b7918f). Linux, Raspberry Pi (arm64, armhf), Windows (MSVC and vcpkg) and macOS; the old autotools, Visual Studio and MinGW files are removed
+- Directory layout of the other drivers: src/, resources/, cmake/, man/, test/, docs/
+- Only the driver API is exported, so the driver's spdlog, json, mosquitto client and VSCP helpers never mix with the daemon's
+- Packages: deb, rpm, tar.gz and zip on Linux, deb for Raspberry Pi, tar.gz and zip on macOS, zip on Windows
+- Version is year.month.patch (26.12.x), raised by the "Update version" workflow
+- Test (ctest): loads the driver and checks the API; with the mosquitto broker installed, events and values both ways through a private broker
+- CI: one workflow and status badge per platform (Linux, Windows, macOS, Raspberry Pi 64/32-bit)
+- Manual: docsify on GitHub Pages and as a PDF on every release; man page rewritten
 - Builds again: sockettcp.c is no longer part of vscp; the driver now builds vscphelper-common.cpp and the helper logging sources instead
 - Build against the latest vscp master (d75d4f5c6)
 - Man page vscpl2drv-mqtt(1) describes the driver and its configuration file. It is converted from man/vscpl2drv-mqtt.1.md with pandoc when the driver is built and installed in share/man/man1; old man page scripts and generated files are removed

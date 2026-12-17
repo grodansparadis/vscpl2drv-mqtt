@@ -1,0 +1,26 @@
+name: Linux
+
+on:
+  push:
+    branches-ignore: [master]
+    tags: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Update version]
+    types: [completed]
+    branches: [master]
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    uses: ./.github/workflows/reusable-build-native.yml
+    with:
+      name: Linux
+      # The oldest supported Ubuntu, so the .deb also runs on Debian 12 and
+      # Ubuntu 22.04/24.04 (ubuntu-latest needs a newer glibc)
+      os: ubuntu-22.04
