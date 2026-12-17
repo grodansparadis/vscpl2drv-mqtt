@@ -7,6 +7,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v26.12.1 - 2026-12-17
+
 The driver is rewritten. Old configurations must be redone; see "From the old driver" in the manual.
 
 - Uses the MQTT client of the VSCP MQTT daemon, with the same "mqtt" configuration block and the same security: user and password, TLS with CA and client certificates, TLS-PSK, MQTT 3.1/3.1.1/5, a last will and reconnection. When the broker is not there at start, the driver keeps trying to connect, and the daemon starts anyway
