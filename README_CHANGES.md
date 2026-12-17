@@ -7,6 +7,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v26.12.3 - 2026-12-17
+
 - Raspberry Pi packages for both Debian releases: `_bookworm` and `_trixie` (Raspberry Pi OS 13). The armhf package did not install on trixie ("Depends: libssl3 but it is not installable"): trixie renamed OpenSSL's package libssl3t64, and on 32-bit ARM it is not compatible with libssl3. The cross build names the package the build system has
 ## v26.12.1 - 2026-12-17
 
