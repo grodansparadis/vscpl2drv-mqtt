@@ -18,7 +18,7 @@
 
 #define MAJOR_VERSION 26
 #define MINOR_VERSION 12
-#define RELEASE_VERSION 0
+#define RELEASE_VERSION 1
 #define BUILD_VERSION 0
 
 #define VSCPL2DRV_MQTT_STR2(x) #x
