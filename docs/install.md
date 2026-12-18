@@ -16,6 +16,33 @@ Every [release](https://github.com/grodansparadis/vscpl2drv-mqtt/releases) has p
 
 `cat /etc/os-release` shows which Raspberry Pi OS release you have (`VERSION_CODENAME`). Take the package for that release: trixie renamed the OpenSSL library package (`libssl3t64`), so a bookworm package stops with "Depends: libssl3 but it is not installable" on trixie.
 
+## Install with apt
+
+Released packages (`vscpl2drv-mqtt`) are served by the signed VSCP apt repository
+[apt.vscp.org](https://apt.vscp.org), for Debian and Raspberry Pi OS (bookworm and trixie) and Ubuntu (jammy and noble).
+Add the repository once:
+
+```bash
+curl -fsSL https://apt.vscp.org/vscp-archive-keyring.gpg \
+  | sudo tee /usr/share/keyrings/vscp-archive-keyring.gpg >/dev/null
+. /etc/os-release
+echo "deb [signed-by=/usr/share/keyrings/vscp-archive-keyring.gpg] https://apt.vscp.org/ $VERSION_CODENAME main" \
+  | sudo tee /etc/apt/sources.list.d/vscp.list
+sudo apt update
+```
+
+then install with
+
+```bash
+sudo apt install vscpl2drv-mqtt
+```
+
+and `sudo apt upgrade` brings new releases. Not every release is built for
+every distribution and architecture: if apt does not find the package or the
+newest version, take it from the
+[releases page](https://github.com/grodansparadis/vscpl2drv-mqtt/releases). See the
+[VSCP apt repository](https://github.com/grodansparadis/vscp/wiki/VSCP-apt-repository) wiki page for more.
+
 ## Linux
 
 ```bash
