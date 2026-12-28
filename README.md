@@ -10,6 +10,8 @@
 
 <img src="./logo.png" width="100">
 
+**Documentation:** <https://grodansparadis.github.io/vscpl2drv-mqtt/>
+
 * **Available for**: Linux (also Raspberry Pi, 32- and 64-bit), Windows, macOS
 * **Driver Linux**: libvscpl2drv-mqtt.so
 * **Driver Windows**: vscpl2drv-mqtt.dll
