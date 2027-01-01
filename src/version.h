@@ -8,7 +8,7 @@
 //
 // The MIT License (MIT)
 //
-// Copyright (C) 2000-2026 Ake Hedman, the VSCP project <info@vscp.org>
+// Copyright (C) 2000-2027 Ake Hedman, the VSCP project <info@vscp.org>
 //
 // SPDX-License-Identifier: MIT
 //
@@ -26,7 +26,7 @@
 #define VSCPL2DRV_MQTT_DISPLAY_VERSION                                                                                 \
   VSCPL2DRV_MQTT_STR(MAJOR_VERSION) "." VSCPL2DRV_MQTT_STR(MINOR_VERSION) "." VSCPL2DRV_MQTT_STR(RELEASE_VERSION)
 
-#define VSCPL2DRV_MQTT_COPYRIGHT "Copyright (C) 2000-2026 Ake Hedman, the VSCP project, https://www.vscp.org"
+#define VSCPL2DRV_MQTT_COPYRIGHT "Copyright (C) 2000-2027 Ake Hedman, the VSCP project, https://www.vscp.org"
 #define VSCP_DLL_VENDOR "the VSCP project, https://www.vscp.org"
 
 #endif

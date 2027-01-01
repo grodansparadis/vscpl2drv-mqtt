@@ -2,7 +2,7 @@
 #
 # Build instructions for vscpl2drv-mqtt, the VSCP Level II MQTT driver.
 #
-# Copyright (C) 2000-2026 Åke Hedman and contributors, the VSCP Project
+# Copyright (C) 2000-2027 Åke Hedman and contributors, the VSCP Project
 #
 # SPDX-License-Identifier: MIT
 #
